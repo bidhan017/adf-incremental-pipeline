@@ -1,0 +1,14 @@
+{
+	"name": "ls_azuresql_sales",
+	"properties": {
+		"annotations": [],
+		"type": "AzureSqlDatabase",
+		"typeProperties": {
+			"server": "bchandrary-sqlsrv.database.windows.net",
+			"database": "free-sql-db-2499830",
+			"encrypt": "mandatory",
+			"trustServerCertificate": false,
+			"authenticationType": "SystemAssignedManagedIdentity"
+		}
+	}
+}
