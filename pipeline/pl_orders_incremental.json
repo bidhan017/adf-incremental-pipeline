@@ -119,6 +119,43 @@
 						}
 					}
 				]
+			},
+			{
+				"name": "sp_update_watermark",
+				"type": "SqlServerStoredProcedure",
+				"dependsOn": [
+					{
+						"activity": "copy_orders_delta",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"storedProcedureName": "[dbo].[usp_update_watermark]",
+					"storedProcedureParameters": {
+						"table": {
+							"value": "orders",
+							"type": "String"
+						},
+						"value": {
+							"value": "@{activity('lkp_new_watermark').output.firstRow.new_watermark}",
+							"type": "DateTime"
+						}
+					}
+				},
+				"linkedServiceName": {
+					"referenceName": "ls_azuresql_sales",
+					"type": "LinkedServiceReference"
+				}
 			}
 		],
 		"annotations": []
