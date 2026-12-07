@@ -51,6 +51,74 @@
 						"type": "DatasetReference"
 					}
 				}
+			},
+			{
+				"name": "copy_orders_delta",
+				"type": "Copy",
+				"dependsOn": [
+					{
+						"activity": "lkp_old_watermark",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					},
+					{
+						"activity": "lkp_new_watermark",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"source": {
+						"type": "AzureSqlSource",
+						"sqlReaderQuery": "SELECT * FROM dbo.orders\nWHERE last_modified > '@{activity('lkp_old_watermark').output.firstRow.watermark_value}'\n  AND last_modified <= '@{activity('lkp_new_watermark').output.firstRow.new_watermark}'",
+						"queryTimeout": "02:00:00",
+						"partitionOption": "None"
+					},
+					"sink": {
+						"type": "ParquetSink",
+						"storeSettings": {
+							"type": "AzureBlobFSWriteSettings"
+						},
+						"formatSettings": {
+							"type": "ParquetWriteSettings"
+						}
+					},
+					"enableStaging": false,
+					"translator": {
+						"type": "TabularTranslator",
+						"typeConversion": true,
+						"typeConversionSettings": {
+							"allowDataTruncation": true,
+							"treatBooleanAsNumber": false
+						}
+					}
+				},
+				"inputs": [
+					{
+						"referenceName": "ds_sql_orders",
+						"type": "DatasetReference"
+					}
+				],
+				"outputs": [
+					{
+						"referenceName": "ds_adls_parquet_param",
+						"type": "DatasetReference",
+						"parameters": {
+							"folderPath": "orders/incremental",
+							"fileName": "@concat('orders_', formatDateTime(utcNow(), 'yyyyMMdd_HHmmss'), '.parquet')"
+						}
+					}
+				]
 			}
 		],
 		"annotations": []
