@@ -1,0 +1,16 @@
+{
+	"name": "bchandrary-df",
+	"properties": {
+		"trustModeClaimForMi": {
+			"value": "Disabled",
+			"editable": true,
+			"isExplicitlySet": false
+		}
+	},
+	"location": "southindia",
+	"identity": {
+		"type": "SystemAssigned",
+		"principalId": "b9193c95-1aa6-415f-ba00-21642f06b94f",
+		"tenantId": "de0f8644-b85d-45f8-bcdf-87d6e3df7bdd"
+	}
+}
