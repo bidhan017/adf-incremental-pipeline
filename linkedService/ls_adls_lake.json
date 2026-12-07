@@ -1,0 +1,10 @@
+{
+	"name": "ls_adls_lake",
+	"properties": {
+		"annotations": [],
+		"type": "AzureBlobFS",
+		"typeProperties": {
+			"url": "https://azurestorageroy.dfs.core.windows.net/"
+		}
+	}
+}
