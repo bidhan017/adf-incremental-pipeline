@@ -148,7 +148,7 @@
 						},
 						"value": {
 							"value": "@{activity('lkp_new_watermark').output.firstRow.new_watermark}",
-							"type": "DateTime"
+							"type": "String"
 						}
 					}
 				},
