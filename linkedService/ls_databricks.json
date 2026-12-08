@@ -1,0 +1,13 @@
+{
+	"name": "ls_databricks",
+	"properties": {
+		"annotations": [],
+		"type": "AzureDatabricks",
+		"typeProperties": {
+			"domain": "https://adb-7405609873856975.15.azuredatabricks.net",
+			"authentication": "MSI",
+			"workspaceResourceId": "/subscriptions/14f0780f-5850-4747-8987-6f1ccf491fbe/resourceGroups/datafactory-rg23/providers/Microsoft.Databricks/workspaces/bchandrary-dbw",
+			"existingClusterId": "1208-110426-uktn3wyj"
+		}
+	}
+}
