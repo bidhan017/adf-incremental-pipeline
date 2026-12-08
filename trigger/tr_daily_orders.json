@@ -1,0 +1,24 @@
+{
+	"name": "tr_daily_orders",
+	"properties": {
+		"annotations": [],
+		"runtimeState": "Started",
+		"pipelines": [
+			{
+				"pipelineReference": {
+					"referenceName": "pl_orders_incremental",
+					"type": "PipelineReference"
+				}
+			}
+		],
+		"type": "ScheduleTrigger",
+		"typeProperties": {
+			"recurrence": {
+				"frequency": "Day",
+				"interval": 1,
+				"startTime": "2026-12-07T11:05:00",
+				"timeZone": "India Standard Time"
+			}
+		}
+	}
+}
