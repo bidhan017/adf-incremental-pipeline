@@ -132,7 +132,10 @@
 						"type": "DatasetReference",
 						"parameters": {
 							"folderPath": "orders/incremental",
-							"fileName": "@concat('orders_', formatDateTime(utcNow(), 'yyyyMMdd_HHmmss'), '.parquet')"
+							"fileName": {
+								"value": "@variables('v_file_name')",
+								"type": "Expression"
+							}
 						}
 					}
 				]
@@ -142,7 +145,7 @@
 				"type": "SqlServerStoredProcedure",
 				"dependsOn": [
 					{
-						"activity": "copy_orders_delta",
+						"activity": "nb_merge_silver",
 						"dependencyConditions": [
 							"Succeeded"
 						]
@@ -192,6 +195,36 @@
 						"value": "@concat('orders_', formatDateTime(utcNow(), 'yyyyMMdd_HHmmss'), '.parquet')",
 						"type": "Expression"
 					}
+				}
+			},
+			{
+				"name": "nb_merge_silver",
+				"type": "DatabricksNotebook",
+				"dependsOn": [
+					{
+						"activity": "copy_orders_delta",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 1,
+					"retryIntervalInSeconds": 60,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"notebookPath": "/Shared/pipelines/nb_merge_orders_silver",
+					"baseParameters": {
+						"file_path": "@concat('abfss://raw@azurestorageroy.dfs.core.windows.net/orders/incremental/', variables('v_file_name'))"
+					}
+				},
+				"linkedServiceName": {
+					"referenceName": "ls_databricks",
+					"type": "LinkedServiceReference"
 				}
 			}
 		],
