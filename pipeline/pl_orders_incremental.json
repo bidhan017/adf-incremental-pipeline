@@ -5,7 +5,14 @@
 			{
 				"name": "lkp_old_watermark",
 				"type": "Lookup",
-				"dependsOn": [],
+				"dependsOn": [
+					{
+						"activity": "set_file_name",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
 				"policy": {
 					"timeout": "0.12:00:00",
 					"retry": 3,
@@ -30,7 +37,14 @@
 			{
 				"name": "lkp_new_watermark",
 				"type": "Lookup",
-				"dependsOn": [],
+				"dependsOn": [
+					{
+						"activity": "set_file_name",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
 				"policy": {
 					"timeout": "0.12:00:00",
 					"retry": 3,
@@ -162,8 +176,30 @@
 					"referenceName": "ls_azuresql_sales",
 					"type": "LinkedServiceReference"
 				}
+			},
+			{
+				"name": "set_file_name",
+				"type": "SetVariable",
+				"dependsOn": [],
+				"policy": {
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"variableName": "v_file_name",
+					"value": {
+						"value": "@concat('orders_', formatDateTime(utcNow(), 'yyyyMMdd_HHmmss'), '.parquet')",
+						"type": "Expression"
+					}
+				}
 			}
 		],
+		"variables": {
+			"v_file_name": {
+				"type": "String"
+			}
+		},
 		"annotations": []
 	}
 }
