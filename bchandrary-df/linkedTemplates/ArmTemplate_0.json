@@ -464,6 +464,37 @@
 				"[concat(variables('factoryId'), '/datasets/ds_adls_parquet_param')]",
 				"[concat(variables('factoryId'), '/linkedServices/ls_azuresql_sales')]"
 			]
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/tr_daily_orders')]",
+			"type": "Microsoft.DataFactory/factories/triggers",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"annotations": [],
+				"runtimeState": "Started",
+				"pipelines": [
+					{
+						"pipelineReference": {
+							"referenceName": "pl_orders_incremental",
+							"type": "PipelineReference"
+						},
+						"parameters": {}
+					}
+				],
+				"type": "ScheduleTrigger",
+				"typeProperties": {
+					"recurrence": {
+						"frequency": "Day",
+						"interval": 1,
+						"startTime": "2026-12-07T11:05:00",
+						"timeZone": "India Standard Time",
+						"schedule": {}
+					}
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('factoryId'), '/pipelines/pl_orders_incremental')]"
+			]
 		}
 	]
 }
