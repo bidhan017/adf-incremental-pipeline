@@ -18,6 +18,10 @@
 		"ls_azuresql_sales_properties_typeProperties_database": {
 			"type": "string",
 			"defaultValue": "free-sql-db-2499830"
+		},
+		"ls_databricks_properties_typeProperties_existingClusterId": {
+			"type": "string",
+			"defaultValue": "1208-110426-uktn3wyj"
 		}
 	},
 	"variables": {
@@ -50,6 +54,22 @@
 					"encrypt": "mandatory",
 					"trustServerCertificate": false,
 					"authenticationType": "SystemAssignedManagedIdentity"
+				}
+			},
+			"dependsOn": []
+		},
+		{
+			"name": "[concat(parameters('factoryName'), '/ls_databricks')]",
+			"type": "Microsoft.DataFactory/factories/linkedServices",
+			"apiVersion": "2018-06-01",
+			"properties": {
+				"annotations": [],
+				"type": "AzureDatabricks",
+				"typeProperties": {
+					"domain": "https://adb-7405609873856975.15.azuredatabricks.net",
+					"authentication": "MSI",
+					"workspaceResourceId": "/subscriptions/14f0780f-5850-4747-8987-6f1ccf491fbe/resourceGroups/datafactory-rg23/providers/Microsoft.Databricks/workspaces/bchandrary-dbw",
+					"existingClusterId": "[parameters('ls_databricks_properties_typeProperties_existingClusterId')]"
 				}
 			},
 			"dependsOn": []
@@ -292,7 +312,14 @@
 					{
 						"name": "lkp_old_watermark",
 						"type": "Lookup",
-						"dependsOn": [],
+						"dependsOn": [
+							{
+								"activity": "set_file_name",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
 						"policy": {
 							"timeout": "0.12:00:00",
 							"retry": 3,
@@ -318,7 +345,14 @@
 					{
 						"name": "lkp_new_watermark",
 						"type": "Lookup",
-						"dependsOn": [],
+						"dependsOn": [
+							{
+								"activity": "set_file_name",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
 						"policy": {
 							"timeout": "0.12:00:00",
 							"retry": 3,
@@ -408,7 +442,10 @@
 								"type": "DatasetReference",
 								"parameters": {
 									"folderPath": "orders/incremental",
-									"fileName": "@concat('orders_', formatDateTime(utcNow(), 'yyyyMMdd_HHmmss'), '.parquet')"
+									"fileName": {
+										"value": "@variables('v_file_name')",
+										"type": "Expression"
+									}
 								}
 							}
 						]
@@ -418,7 +455,7 @@
 						"type": "SqlServerStoredProcedure",
 						"dependsOn": [
 							{
-								"activity": "copy_orders_delta",
+								"activity": "nb_merge_silver",
 								"dependencyConditions": [
 									"Succeeded"
 								]
@@ -452,17 +489,70 @@
 							"referenceName": "ls_azuresql_sales",
 							"type": "LinkedServiceReference"
 						}
+					},
+					{
+						"name": "set_file_name",
+						"type": "SetVariable",
+						"dependsOn": [],
+						"policy": {
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"variableName": "v_file_name",
+							"value": {
+								"value": "@concat('orders_', formatDateTime(utcNow(), 'yyyyMMdd_HHmmss'), '.parquet')",
+								"type": "Expression"
+							}
+						}
+					},
+					{
+						"name": "nb_merge_silver",
+						"type": "DatabricksNotebook",
+						"dependsOn": [
+							{
+								"activity": "copy_orders_delta",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 1,
+							"retryIntervalInSeconds": 60,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"notebookPath": "/Shared/pipelines/nb_merge_orders_silver",
+							"baseParameters": {
+								"file_path": "@concat('abfss://raw@azurestorageroy.dfs.core.windows.net/orders/incremental/', variables('v_file_name'))"
+							}
+						},
+						"linkedServiceName": {
+							"referenceName": "ls_databricks",
+							"type": "LinkedServiceReference"
+						}
 					}
 				],
 				"policy": {
 					"elapsedTimeMetric": {}
+				},
+				"variables": {
+					"v_file_name": {
+						"type": "String"
+					}
 				},
 				"annotations": []
 			},
 			"dependsOn": [
 				"[concat(variables('factoryId'), '/datasets/ds_sql_orders')]",
 				"[concat(variables('factoryId'), '/datasets/ds_adls_parquet_param')]",
-				"[concat(variables('factoryId'), '/linkedServices/ls_azuresql_sales')]"
+				"[concat(variables('factoryId'), '/linkedServices/ls_azuresql_sales')]",
+				"[concat(variables('factoryId'), '/linkedServices/ls_databricks')]"
 			]
 		},
 		{
