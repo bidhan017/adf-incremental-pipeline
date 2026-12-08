@@ -8,8 +8,8 @@
 				"dependsOn": [],
 				"policy": {
 					"timeout": "0.12:00:00",
-					"retry": 0,
-					"retryIntervalInSeconds": 30,
+					"retry": 3,
+					"retryIntervalInSeconds": 60,
 					"secureOutput": false,
 					"secureInput": false
 				},
@@ -33,8 +33,8 @@
 				"dependsOn": [],
 				"policy": {
 					"timeout": "0.12:00:00",
-					"retry": 0,
-					"retryIntervalInSeconds": 30,
+					"retry": 3,
+					"retryIntervalInSeconds": 60,
 					"secureOutput": false,
 					"secureInput": false
 				},
@@ -71,8 +71,8 @@
 				],
 				"policy": {
 					"timeout": "0.12:00:00",
-					"retry": 0,
-					"retryIntervalInSeconds": 30,
+					"retry": 3,
+					"retryIntervalInSeconds": 60,
 					"secureOutput": false,
 					"secureInput": false
 				},
@@ -80,7 +80,10 @@
 				"typeProperties": {
 					"source": {
 						"type": "AzureSqlSource",
-						"sqlReaderQuery": "SELECT * FROM dbo.orders\nWHERE last_modified > '@{activity('lkp_old_watermark').output.firstRow.watermark_value}'\n  AND last_modified <= '@{activity('lkp_new_watermark').output.firstRow.new_watermark}'",
+						"sqlReaderQuery": {
+							"value": "SELECT * FROM dbo.orders\nWHERE last_modified > '@{activity('lkp_old_watermark').output.firstRow.watermark_value}'\n  AND last_modified <= '@{activity('lkp_new_watermark').output.firstRow.new_watermark}'",
+							"type": "Expression"
+						},
 						"queryTimeout": "02:00:00",
 						"partitionOption": "None"
 					},
@@ -133,8 +136,8 @@
 				],
 				"policy": {
 					"timeout": "0.12:00:00",
-					"retry": 0,
-					"retryIntervalInSeconds": 30,
+					"retry": 3,
+					"retryIntervalInSeconds": 60,
 					"secureOutput": false,
 					"secureInput": false
 				},
@@ -147,7 +150,10 @@
 							"type": "String"
 						},
 						"value": {
-							"value": "@{activity('lkp_new_watermark').output.firstRow.new_watermark}",
+							"value": {
+								"value": "@{activity('lkp_new_watermark').output.firstRow.new_watermark}",
+								"type": "Expression"
+							},
 							"type": "String"
 						}
 					}
