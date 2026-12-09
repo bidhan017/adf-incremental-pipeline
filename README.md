@@ -3,7 +3,7 @@
 An end-to-end incremental pipeline on Azure: **Azure Data Factory** loads only new and changed rows from **Azure SQL** into **ADLS Gen2** using a watermark, then runs a **Databricks** notebook that MERGEs them into a **Unity Catalog Delta table**.
 
 ## Architecture
-
+![Pipeline](databricks/pipeline.png)
 ```
 Azure SQL (dbo.orders, dbo.watermark)
    │  1. Lookup old + new watermark
